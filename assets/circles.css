@@ -1,4 +1,4 @@
-/* circles: only what is its own. The look is assets/style.css (open/gcn/ui, never edited here).
+/* circles: only what is its own. The look is assets/style.css (open/base/ui, never edited here).
    The image is drawn by the server (render.go, its own fonts in fonts/); here it sits in a card. */
 .wrap{max-width:1240px}
 .hero{padding:30px 0 18px}

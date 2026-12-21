@@ -25,7 +25,7 @@ It's a rewrite in Go of [Fedi Circle Creator](https://github.com/AMNatty/Mastodo
 
 circulos reads the Mastodon database, which also holds private keys, e-mails and direct messages, and fetches avatars from other servers. So it is tested against what would hurt: showing someone else's circle, counting posts an anonymous visitor can't see, needing more than the column grants below, and being used to reach internal addresses. What is done today (2026-11-08):
 
-**Every pipeline.** GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml), plus the shared security stage from `open/gcn/ci-templates`, file `security.yml`). The test job runs on every pipeline; the security stage runs on every merge request and every push to `main`; the image is built and published only from `main`.
+**Every pipeline.** GitLab CI ([`.gitlab-ci.yml`](.gitlab-ci.yml), plus the shared security stage from `open/base/ci-templates`, file `security.yml`). The test job runs on every pipeline; the security stage runs on every merge request and every push to `main`; the image is built and published only from `main`.
 
 - Blocking (the pipeline fails and no image is published):
   - `go vet`, a `gofmt` check, and the full test suite, with a real PostgreSQL 17 for the ranking query;
