@@ -201,4 +201,4 @@ Changing the code, with or without a coding agent: [`AGENTS.md`](AGENTS.md) has 
 (including the ranking test against a throwaway PostgreSQL), a map of the files and the rules a
 change must keep.
 
-AGPL-3.0, as is the project it comes from. The PNG is drawn with IBM Plex (OFL) and Go fonts (BSD); the page uses system fonts.
+MIT, see [LICENSE](LICENSE). It was written from scratch in Go and keeps none of the original's code (Fedi Circle Creator is AGPL-3.0 JavaScript); it keeps the idea, the three ring sizes (8, 15, 26) and the weights of a favourite, a reply and a boost (1.0, 1.1, 1.3). The PNG is drawn with IBM Plex (OFL) and Go fonts (BSD); the page uses system fonts.
