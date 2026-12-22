@@ -3,6 +3,13 @@
 All notable changes to circulos. Versions follow [SemVer](https://semver.org/); images are
 published as `registry.gutocarvalho.net/images/circles:<version>-<build>`.
 
+## 0.9.0 — 2026-12-22
+
+- `/livez` and `/readyz`, for Kubernetes: the first says the process answers, the second that it can take requests (its database answers and it is not stopping).
+- A stop or an update no longer cuts the requests in progress.
+- `/metrics` for Prometheus, on a port of its own: `CIRCLES_METRICS_LISTEN` (e.g. `:9090`), off by default.
+- The log is one JSON object per line, plain text on a terminal.
+
 ## 0.8.1 — 2026-11-13
 
 - **The repository is now `open/bolha/circulos`** (the old path `open/bolha/circles` redirects), and the app calls itself circulos in the footer, the release notes and the docs. Settings (`CIRCLES_*`), the image (`images/circles`) and the cookies keep their names.

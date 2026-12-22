@@ -181,6 +181,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md), which the app a
 | `CIRCLES_LANG` | no | `en` | `en` or `pt`, when the browser asks for neither. |
 | `CIRCLES_CACHE_TTL` | no | `1h` | How long a circle is kept in memory. |
 | `CIRCLES_LISTEN` | no | `:8080` | Address inside the container. |
+| `CIRCLES_METRICS_LISTEN` | no | off | Where `/metrics` (Prometheus) listens, like `:9090`: a port of its own, with no sign-in. Never publish it. |
 
 ## How it works
 

@@ -44,6 +44,7 @@ database and an OAuth app (README, Install).
 | File | What |
 |---|---|
 | `main.go` | config from `CIRCLES_*` env, wiring, HTTP server timeouts, `-healthcheck` |
+| `ops.go`, `ops_test.go` | `/metrics`, `/livez`, `/readyz`, the stop and JSON logs (goweb `metrics`, `probe`, `logkit`; its decisions 0018, 0020): `/metrics` only on the CIRCLES_METRICS_LISTEN listener, never on the app's port |
 | `server.go` | routes, `securityHeaders` (CSP), page handlers, error pages |
 | `auth.go` | OAuth (state + PKCE), signed cookies (`seal`/`open`), `/share` (post the circle), token revoke |
 | `store.go` | the database: `accountID`, `buildRankingQuery`, `check` (run at startup) |

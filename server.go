@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"gitlab.gutocarvalho.net/open/base/goweb/probe"
 	"gitlab.gutocarvalho.net/open/bolha/circulos/internal/relnotes"
 )
 
@@ -20,17 +21,18 @@ type server struct {
 	tmpl    *template.Template
 	client  *http.Client
 	circles *builder
+
+	probes *probe.Probes // /livez, /readyz and the stop
 }
 
 func newServer(cfg config, tmpl *template.Template, client *http.Client, b *builder) *server {
-	return &server{cfg: cfg, tmpl: tmpl, client: client, circles: b}
+	return &server{probes: probe.New(), cfg: cfg, tmpl: tmpl, client: client, circles: b}
 }
 
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		fmt.Fprintln(w, "ok")
-	})
+	s.probes.Register(mux)                      // /livez and /readyz
+	mux.Handle("GET /healthz", s.probes.Live()) // the old name, for the container healthcheck
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprint(w, "User-agent: *\nDisallow: /\n")

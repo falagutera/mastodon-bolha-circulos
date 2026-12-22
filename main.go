@@ -12,9 +12,14 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
+
+	"gitlab.gutocarvalho.net/open/base/goweb/logkit"
+	"gitlab.gutocarvalho.net/open/base/goweb/metrics"
 )
 
 //go:embed templates/*.html
@@ -39,6 +44,8 @@ type config struct {
 	dbPassword   string
 	dbName       string
 	dbSSLMode    string
+
+	metrics metrics.Config // the /metrics listener; off when empty
 }
 
 func env(key, fallback string) string {
@@ -64,6 +71,10 @@ func loadConfig() (config, error) {
 		dbPassword:   os.Getenv("CIRCLES_DB_PASSWORD"),
 		dbName:       env("CIRCLES_DB_NAME", "mastodon_production"),
 		dbSSLMode:    env("CIRCLES_DB_SSLMODE", "prefer"),
+	}
+	c.metrics.Listen = os.Getenv("CIRCLES_METRICS_LISTEN")
+	if c.metrics.Check() != nil {
+		return c, fmt.Errorf("CIRCLES_METRICS_LISTEN must be host:port or :port, got %q", c.metrics.Listen)
 	}
 	if v := os.Getenv("CIRCLES_CACHE_TTL"); v != "" {
 		d, err := time.ParseDuration(v)
@@ -104,32 +115,43 @@ func main() {
 		}
 		return
 	}
+	logkit.Init("circulos", version) // one JSON object per line from here on
 	cfg, err := loadConfig()
 	if err != nil {
-		log.Fatal(err)
+		logkit.Fatal(err)
 	}
 	db, err := openStore(context.Background(), cfg)
 	if err != nil {
-		log.Fatal(err)
+		logkit.Fatal(err)
 	}
 	if err := db.check(context.Background()); err != nil {
-		log.Fatal(err)
+		logkit.Fatal(err)
 	}
 	tmpl, err := template.ParseFS(templateFS, "templates/*.html")
 	if err != nil {
-		log.Fatal(err)
+		logkit.Fatal(err)
 	}
 	client := &http.Client{Timeout: 10 * time.Second}
 	api := &instanceAPI{base: cfg.instance, domain: cfg.domain, client: client}
 	s := newServer(cfg, tmpl, client, newBuilder(db, api, cfg))
 	log.Printf("listening on %s for %s", cfg.listen, cfg.domain)
+	s.probes.Check("database", db.pool.Ping)
+	m := s.newMetrics()
+	m.Health(health(map[string]func(context.Context) error{"database": db.pool.Ping}))
 	srv := &http.Server{
 		Addr:              cfg.listen,
-		Handler:           s.routes(),
+		Handler:           m.HTTP(s.routes()),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      60 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	log.Fatal(srv.ListenAndServe())
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := m.Start(ctx, cfg.metrics.Listen); err != nil {
+		logkit.Fatal(err)
+	}
+	if err := s.probes.Serve(ctx, srv); err != nil { // returns after the requests in flight end
+		logkit.Fatal(err)
+	}
 }
